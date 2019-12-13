@@ -2,7 +2,7 @@ ORM更新一个表，会先读取这个PO，有时候只会修改这个PO一个�
 例如mysql的话，会出现发送大数据字段的网络性能浪费，虽然mysql有校验 没有实际更新的字段是不会写入硬盘上。
 
 引入maven包
-```
+```xml
         <dependency>
             <groupId>org.javers</groupId>
             <artifactId>javers-core</artifactId>
@@ -16,7 +16,7 @@ ORM更新一个表，会先读取这个PO，有时候只会修改这个PO一个�
         </dependency>
 ```
 
-```
+```java
     public <T> T saveSelective(T model, boolean forceInsert, Consumer<T> changeFunc) {
         require(model, changeFunc);
 
