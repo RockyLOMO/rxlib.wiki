@@ -1,4 +1,4 @@
-`
+```
 @Test
 public void runNEvent() {
     UserManagerImpl mgr = new UserManagerImpl();
@@ -19,4 +19,4 @@ public void runNEvent() {
     mgr.onAddUser = remove(mgr.onAddUser, b);
     mgr.addUser(p); //触发事件（b执行）
 }
-`
+```
