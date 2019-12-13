@@ -1,4 +1,4 @@
-```
+```java
 @Test
 public void runNEvent() {
     UserManagerImpl mgr = new UserManagerImpl();
