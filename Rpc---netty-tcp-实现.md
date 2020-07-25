@@ -7,8 +7,8 @@ public void apiRpc() {
     String ep = "127.0.0.1:3307";
     String groupA = "a", groupB = "b";
     List<UserManager> facadeGroupA = new ArrayList<>();
-    facadeGroupA.add(RemotingFactor.create(UserManager.class, Sockets.parseEndpoint(ep), groupA, null));
-    facadeGroupA.add(RemotingFactor.create(UserManager.class, Sockets.parseEndpoint(ep), groupA, null));
+    facadeGroupA.add(RemotingFactory.create(UserManager.class, Sockets.parseEndpoint(ep), groupA, null));
+    facadeGroupA.add(RemotingFactory.create(UserManager.class, Sockets.parseEndpoint(ep), groupA, null));
 
     for (UserManager facade : facadeGroupA) {
         assert facade.computeInt(1, 1) == 2;
@@ -21,8 +21,8 @@ public void apiRpc() {
     }
 
     List<UserManager> facadeGroupB = new ArrayList<>();
-    facadeGroupB.add(RemotingFactor.create(UserManager.class, Sockets.parseEndpoint(ep), groupB, null));
-    facadeGroupB.add(RemotingFactor.create(UserManager.class, Sockets.parseEndpoint(ep), groupB, null));
+    facadeGroupB.add(RemotingFactory.create(UserManager.class, Sockets.parseEndpoint(ep), groupB, null));
+    facadeGroupB.add(RemotingFactory.create(UserManager.class, Sockets.parseEndpoint(ep), groupB, null));
 
     for (UserManager facade : facadeGroupB) {
         assert facade.computeInt(1, 1) == 2;
@@ -78,7 +78,7 @@ private void epGroupReconnect() {
     String ep = "127.0.0.1:3307";
     String groupA = "a", groupB = "b";
 
-    UserManager userManager = RemotingFactor.create(UserManager.class, Sockets.parseEndpoint(ep), groupA, null, p -> {
+    UserManager userManager = RemotingFactory.create(UserManager.class, Sockets.parseEndpoint(ep), groupA, null, p -> {
         InetSocketAddress result;
         if (p.equals(Sockets.parseEndpoint(ep))) {
             result = Sockets.parseEndpoint("127.0.0.1:3308");
@@ -91,7 +91,7 @@ private void epGroupReconnect() {
     assert userManager.computeInt(1, 1) == 2;
     sleep(1000);
     tcpServer.close();  //关闭3307
-    Tasks.scheduleOnce(() -> tcpServer2 = RemotingFactor.listen(server, 3308), 32000);  //32秒后开启3308端口实例，重连3308成功
+    Tasks.scheduleOnce(() -> tcpServer2 = RemotingFactory.listen(server, 3308), 32000);  //32秒后开启3308端口实例，重连3308成功
     System.in.read();
 }
 ```
