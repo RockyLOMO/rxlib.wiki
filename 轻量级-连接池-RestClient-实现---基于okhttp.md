@@ -66,3 +66,12 @@ public class UserService {
     }
 }
 ```
+
+4. 连接池配置
+```yml
+app:
+  bufferSize: 512
+  netTimeoutMillis: 16000
+  netMinPoolSize: 2
+  netMaxPoolSize: 0  #默认 cpu * 2
+```
