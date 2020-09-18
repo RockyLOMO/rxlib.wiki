@@ -1,7 +1,7 @@
 1. 先定义接口,例如：
 ```java
 @RequestMapping(value = "user", method = {RequestMethod.POST})
-public interface UserContract {
+public interface UserContract extends RestTypeInvoker {  //RestTypeInvoker 用于处理复杂嵌套的泛型
     @RequestMapping("/saveUser")
     SaveUserResponse saveUser(@RequestBody SaveUserRequest request);
 
@@ -18,7 +18,7 @@ public interface UserContract {
     SignInResponse signIn(@RequestBody SignInRequest request);
 
     @RequestMapping("/checkSignIn")
-    SignInResponse checkSignIn(@RequestParam("token") String token);
+    Map checkSignIn(@RequestParam("token") String token);
 }
 ```
 
@@ -58,5 +58,11 @@ public class ApiClientConfig {
 public class UserService {
     @Resource
     private UserContract userClient;
+
+    @Test
+    public void restClient() {
+        List<Tuple<String, List<Integer>>> result = userClient.invoke(() -> userClient.checkSignIn(), new TypeReference<List<Tuple<String, List<Integer>>>>() {
+        }.getType());  //复杂泛型情况
+    }
 }
 ```
