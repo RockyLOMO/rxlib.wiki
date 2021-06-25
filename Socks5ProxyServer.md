@@ -40,7 +40,7 @@
 
         DirectConfig backConf = new DirectConfig(3308);
         backConf.setTransportFlags(TransportFlags.FRONTEND_AES_COMBO.flags());
-        DirectProxyServer backSvr = new DirectProxyServer(backConf, p -> Sockets.parseEndpoint("rm-bp1hddend5q83p03g674.mysql.rds.aliyuncs.com:3306"));
+        DirectProxyServer backSvr = new DirectProxyServer(backConf, p -> Sockets.parseEndpoint("mysql.rds.aliyuncs.com:3306"));
 
         System.in.read();
     }
