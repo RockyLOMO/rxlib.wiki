@@ -1,4 +1,4 @@
-`
+```java
     @SneakyThrows
     @Test
     public void dns() {
@@ -18,4 +18,4 @@
 
         System.in.read();
     }
-`
+```
