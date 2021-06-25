@@ -1,5 +1,5 @@
 ```java
-@SneakyThrows
+    @SneakyThrows
     @Test
     public void socks5Proxy() {
         SocksConfig backConf = new SocksConfig(1081);
@@ -31,7 +31,7 @@
 ```
 
 ```java
-@SneakyThrows
+    @SneakyThrows
     @Test
     public void directProxy() {
         DirectConfig frontConf = new DirectConfig(3307);
