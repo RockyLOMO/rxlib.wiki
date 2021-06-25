@@ -1,4 +1,5 @@
-`@SneakyThrows
+`
+    @SneakyThrows
     @Test
     public void dns() {
         final String domain = "devops.f-li.cn";
@@ -16,4 +17,5 @@
         assert result.equals(hostResult);
 
         System.in.read();
-    }`
+    }
+`
