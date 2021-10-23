@@ -1,10 +1,11 @@
-3种ACK，
-无ACK：调用完send方法后就会返回，也没有补发机制
-半同步：调用完send后等待remote接收到package后响应ACK
-全同步：调用完send后等待remote接收到package后并且callback业务事件无异常则响应ACK
+### 3种ACK
+* 无ACK：调用完send方法后就会返回，也没有补发机制
+* 半同步：调用完send后等待remote接收到package后响应ACK
+* 全同步：调用完send后等待remote接收到package后并且callback业务事件无异常则响应ACK
 
-补发：
-local 根据 waitAckTimeout / resend 时间间隔重发package，remote 根据package sequenceId 做幂等。
+### 补发：
+* local 根据 waitAckTimeout / resend 时间间隔重发package
+* remote 根据package sequenceId 做幂等。
 
 ```java
 @SneakyThrows
