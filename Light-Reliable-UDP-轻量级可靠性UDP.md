@@ -3,7 +3,7 @@
 * 半同步：调用完send后等待remote接收到package后响应ACK
 * 全同步：调用完send后等待remote接收到package后并且callback业务事件无异常则响应ACK
 
-### 补发：
+### 补发
 * local 根据 waitAckTimeout / resend 时间间隔重发package
 * remote 根据package sequenceId 做幂等。
 
