@@ -1,4 +1,4 @@
-## HybridStream - heep/direct buffer & file buffer混用BIO
+## HybridStream - heep/direct buffer & memory/file stream混用BIO
 
 内部支持 heep / direct buffer，当memory stream超过阈值后自动切换为file stream。
 
