@@ -29,7 +29,7 @@ public void snowflake() {
 
 When using murmurHash3 128-bits, the x86 and x64 versions do not produce the same values. 故采用CRC64.
 
-CRC64碰撞率低，2亿数据量没有碰撞，就算有碰撞那概率比写bug的概率还低～
+CRC64碰撞率低([详见](https://blog.csdn.net/huangyueranbbc/article/details/84393060))，自测2亿数据量没有碰撞，就算有碰撞那概率比写bug的概率还低～
 
 ```java
 @Test
