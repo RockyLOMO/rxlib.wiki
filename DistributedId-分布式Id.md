@@ -19,7 +19,7 @@ public void snowflake() {
 }
 ```
 
-### Order ed UUID
+### Ordered UUID
 
 基于[这篇文章](http://www.codeproject.com/Articles/388157/GUIDs-as-fast-primary-keys-under-multiple-database)思路改进。
 
