@@ -19,9 +19,45 @@ public void snowflake() {
 }
 ```
 
-### Ordered UUID
+### Universally Unique Lexicographically Sortable Identifier (ULID)
 
 基于[这篇文章](http://www.codeproject.com/Articles/388157/GUIDs-as-fast-primary-keys-under-multiple-database)思路改进。
+```java
+    @Test
+    public void ulid() {
+        String jstr = toJsonString(ULID.randomULID());
+        ULID id = fromJson(jstr, ULID.class);
+        assert jstr.substring(1, jstr.length() - 1).equals(id.toString());
+
+        ULID id1 = ULID.newULID(TConfig.NAME_WYF);
+        System.out.println(id1);
+        ULID valueOf = ULID.valueOf(id1.toString());
+        System.out.println(valueOf);
+        assert id1.equals(valueOf);
+        valueOf = ULID.valueOf(id1.toBase64String());
+        assert id1.equals(valueOf);
+
+        Set<ULID> set = new HashSet<>();
+        int len = 100;  //1530ms
+        invoke("ulid", i -> {
+            ULID x = ULID.randomULID();
+            System.out.println(x);
+            set.add(x);
+            assert ULID.valueOf(x.toString()).equals(x);
+        }, len);
+        assert set.size() == len;
+
+        for (int i = 0; i < 20; i++) {
+            long ts = System.currentTimeMillis();
+            assert ULID.newULID(Bytes.getBytes(i), ts).equals(ULID.newULID(Bytes.getBytes(i), ts));
+        }
+
+        for (int i = 0; i < 20; i++) {
+            long ts = System.currentTimeMillis();
+            assert ts == ULID.newULID(Bytes.getBytes(i), ts).getTimestamp();
+        }
+    }
+```
 
 ## 随机
 
