@@ -1,15 +1,15 @@
 ## 常见线程池
 
 * Executors.newCachedThreadPool(); 
-  没有queue缓冲，一直new thread执行，当CPU负载高时加上更多线程上下文切换损耗，性能会急速下降。
+  没有queue缓冲，一直new thread执行。当CPU负载高时，更多的thread会造成更多的线程上下文切换损耗和内存占用损耗，而内存占用过多又可能会引发GC，导致性急速下降。
 * Executors.newFixedThreadPool(16); 
-  执行的thread数量固定，但当thread等待时间（IO Wait / Blocked Time）过长时会造成吞吐量下降。当堆积的任务过多时，无界的LinkedBlockingQueue可能会引发OOM。
-* new ThreadPoolExecutor(nThreads, nThreads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(10000));
-  有界的LinkedBlockingQueue可以避免OOM，但吞吐量下降的情况避免不了，加上LinkedBlockingQueue使用的重量级锁ReentrantLock对并发下性能可能有影响。
+  执行的thread数量固定，但当thread执行任务的等待时间（IO Wait / Blocked Time）过长时会造成吞吐量下降。当堆积的任务过多时，无界的LinkedBlockingQueue可能会引发OOM。
+* new ThreadPoolExecutor(nThreads, n在Threads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(10000));
+  有界的LinkedBlockingQueue可以避免OOM，但当thread执行任务的等待时间（IO Wait / Blocked Time）过长时吞吐量下降的情况避免不了。
 
 ## 最佳线程数线程池
 
-最佳线程数=CPU 线程数 * (1 + CPU 等待时间 / CPU 执行时间)，由于执行任务的不同，CPU 等待时间和执行时间无法确定，因此换一种思路，当列队满的情况下，如果CPU使用率小于40%，则会动态增大线程池maxThreads 最大线程数的值来提高吞吐量。如果CPU使用率大于60%，则会动态减小maxThreads 值来降低生产者的任务生产速度。当最小线程数的线程量处理不过来的时候，会创建到最大线程数的线程量来执行。当最大线程量的线程执行不过来的时候，会把任务丢进列队，当列队满的时候会阻塞当前线程，降低生产者的生产速度。
+最佳线程数=CPU 线程数 * (1 + CPU 等待时间 / CPU 执行时间)，由于执行任务的不同，CPU等待时间和执行时间无法确定。因此换一种思路，当queue满载的情况下，如果CPU使用率小于40%，则会动态增大线程池中的线程数来提高吞吐量。如果CPU使用率大于60%，则会动态减小大线程池中的线程数来限制创建thread。当最线程池中的线程执行不过来时，会把任务丢进queue做缓冲。当queue满载时会阻塞当前线程，降低生产任务速率，平衡任务的生产和消费。
 
 ### 调用方式
 
@@ -124,7 +124,7 @@ public void threadPool() {
 
 @Test
 public void threadPoolAutosize() {
-    //LinkedTransferQueue基于CAS实现，性能比LinkedBlockingQueue要好。
+    //LinkedTransferQueue基于CAS实现，大部分场景下性能比LinkedBlockingQueue好。
     //拒绝策略 当thread和queue都满了后会block调用线程直到queue加入成功，平衡生产和消费
     //支持netty FastThreadLocal
     long delayMillis = 5000;
@@ -230,11 +230,11 @@ public void inheritThreadLocal() {
 
 ### ScheduledExecutorService
 
-jdk实现的ScheduledExecutorService只会创建coreSize的线程，coreSize设置小了吞吐量低，coreSize设置大了性能反而降低。另外当执行的任务blocking wait多时，耗光了coreSize的线程后续任务堆积不能按时处理。rxlib实现的ScheduledThreadPool同上述线程池一样依据cpuLoad动态调整coreSize解决痛点问题。
+jdk实现的ScheduledExecutorService只会创建coreSize的线程，coreSize设置小了吞吐量低，coreSize设置大了更多的thread会造成更多的线程上下文切换损耗和内存占用损耗，而内存占用过多又可能会引发GC。并且当执行的任务blocking wait过多耗光coreSize的线程后，会导致后续任务堆积不能按时处理。Rxlib实现的ScheduledThreadPool同上述线程池一样依据cpuLoad动态调整coreSize解决痛点问题。
 
 ### Netty WheelTimer
 
-WheelTimer虽然精度不准，但是只消耗1个线程以及消耗更少的内存。单线程的HashedWheelTimer也使blocking wait痛点放大，好在动态调整maxSize的ThreadPool存在，WheelTimer只做调度，执行全交给ThreadPool异步执行，完美解决痛点。
+WheelTimer虽然时间精度不是十分准确，但是只消耗1个线程以及更少的内存。单线程的HashedWheelTimer也使blocking wait痛点放大，好在结合Rxlib实现的动态线程池，WheelTimer只做任务调度，任务执行交给线程池异步处理，完美解决所有痛点。
 
 ```java
 @SneakyThrows
