@@ -7,15 +7,23 @@ The Network Time Protocol (NTP) is a [networking protocol](https://en.wikipedia.
 ```java
     @Test
     public void ntpClock() {
+        //硬码方式获取同步时间
         NtpClock clock = NtpClock.UTC;
         log.info("local ts {}", clock.millis());
-//        NtpClock.sync();
-//        log.info("ntp ts {}", clock.millis());
+
+        //手动同步
+        NtpClock.sync();
+        log.info("ntp ts {}", clock.millis());
+
+        //定时同步
         RxConfig.INSTANCE.getNet().getNtp().setSyncPeriod(2000);
         NtpClock.scheduleTask();
         for (int i = 0; i < 10; i++) {
             sleep(2500);
             log.info("ntp ts {}", clock.millis());
         }
+
+        //注入System.currentTimeMillis()方法，全局代码无入侵
+        TimeAdvice.transform();
     }
 ```
