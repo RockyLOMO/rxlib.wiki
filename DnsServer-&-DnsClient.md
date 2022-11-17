@@ -1,5 +1,5 @@
 ## dns
-Rxlib实现注入InetAddress.getAllByName()变更要查询的dnsServer地址，支持非53端口。**代码已贡献给Netty**。
+Jdk底层dns解析方法在InetAddress.getAllByName()中，不管是FeignClient url 还是其它任何组件，域名解析都会走这个方法。Rxlib实现注入InetAddress.getAllByName()变更要查询的dnsServer地址，支持非53端口。这样类似FeignClient url可以写死，在dns层面解析对应ip，**全局代码无入侵！** **代码已贡献给Netty**。
 ```java
     @Test
     public void dns() {
