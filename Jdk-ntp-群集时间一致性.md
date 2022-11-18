@@ -24,6 +24,6 @@ The Network Time Protocol (NTP) is a [networking protocol](https://en.wikipedia.
         }
 
         //注入System.currentTimeMillis()方法，全局代码无入侵
-        TimeAdvice.transform();
+        NtpClock.TimeAdvice.transform();
     }
 ```
