@@ -148,7 +148,7 @@ zipkin不支持异步trace，rxlib提供支持支持异步trace包括Executor(Th
 @SneakyThrows
 @Test
 public void inheritThreadLocal() {
-    //线程trace，支持异步trace包括Executor(ThreadPool), ScheduledExecutorService(WheelTimer), CompletableFuture.xxAsync()系列方法。
+    //线程trace，支持异步trace包括Executor(ThreadPool), ScheduledExecutorService(WheelTimer), CompletableFuture.xxAsync(), parallelStream()系列方法。
     RxConfig.INSTANCE.getThreadPool().setTraceName("rx-traceId");
     ThreadPool.traceIdGenerator = () -> UUID.randomUUID().toString().replace("-", "");
     ThreadPool.traceIdChangedHandler = t -> MDC.put("rx-traceId", t);
@@ -223,6 +223,19 @@ public void inheritThreadLocal() {
         log.info("Inherit ok 2");
     }, null, RunFlag.INHERIT_FAST_THREAD_LOCALS.flags());
     sleep(2000);
+
+        //parallelStream
+        ThreadPool.startTrace(null);
+        Arrays.toList(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).parallelStream().map(p -> {
+            //todo
+            Arrays.toList("a", "b", "c").parallelStream().map(x -> {
+                log.info("parallelStream {} -> {}", p, x);
+                return x.toString();
+            }).collect(Collectors.toList());
+            log.info("parallelStream {}", p);
+            return p.toString();
+        }).collect(Collectors.toList());
+        ThreadPool.endTrace();
 }
 ```
 
